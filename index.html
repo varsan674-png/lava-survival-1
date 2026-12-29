@@ -10,6 +10,31 @@
   </head>
   <body>
     <main class="game-shell">
+      <section
+        id="start-menu"
+        class="start-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="start-menu-title"
+      >
+        <div class="start-menu-card">
+          <p class="eyebrow">Level 1: Training climb</p>
+          <h2 id="start-menu-title">Lava Survival</h2>
+          <p class="menu-objective">
+            Reach the rescue platform and survive until the timer ends. Avoid the rising lava;
+            Level 2 adds moving blockers and longer jumps.
+          </p>
+          <h3>Controls</h3>
+          <ul class="menu-controls">
+            <li><kbd>A</kbd>/<kbd>D</kbd> or arrow keys: move</li>
+            <li><kbd>W</kbd>, <kbd>Up</kbd>, or <kbd>Space</kbd>: jump</li>
+            <li><kbd>Shift</kbd>: sprint</li>
+            <li><kbd>Esc</kbd>: pause</li>
+          </ul>
+          <button id="play-button" class="play-button" type="button">Play</button>
+        </div>
+      </section>
+
       <header class="game-header">
         <div>
           <p class="eyebrow" id="level-label">Level 1: Training climb</p>
@@ -23,6 +48,7 @@
           id="game-canvas"
           width="960"
           height="540"
+          tabindex="0"
           role="img"
           aria-label="Lava Survival game area. The game is ready to begin."
         ></canvas>

@@ -26,6 +26,87 @@ body {
   margin: 0 auto;
 }
 
+.start-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(3 7 18 / 88%);
+}
+
+.start-menu[hidden] {
+  display: none;
+}
+
+.start-menu-card {
+  width: min(100%, 520px);
+  padding: clamp(24px, 5vw, 42px);
+  border: 1px solid #4b5563;
+  border-radius: 20px;
+  background: linear-gradient(160deg, #1f2937, #0b1220);
+  box-shadow: 0 28px 80px rgb(0 0 0 / 55%);
+  text-align: center;
+}
+
+.start-menu-card .eyebrow {
+  margin-bottom: 8px;
+}
+
+.start-menu-card h2 {
+  margin-bottom: 12px;
+  font-size: clamp(2rem, 7vw, 3rem);
+}
+
+.menu-objective {
+  max-width: 420px;
+  margin: 0 auto 22px;
+  color: #d1d5db;
+  line-height: 1.55;
+}
+
+.start-menu-card h3 {
+  margin: 0 0 10px;
+  color: #fdba74;
+  font-size: 1rem;
+  text-align: left;
+}
+
+.menu-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+  margin: 0 0 24px;
+  padding: 0;
+  color: #e5e7eb;
+  font-size: 0.9rem;
+  list-style: none;
+  text-align: left;
+}
+
+.play-button {
+  min-width: 150px;
+  padding: 12px 24px;
+  border: 1px solid #fdba74;
+  border-radius: 10px;
+  background: #c2410c;
+  color: #fff7ed;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.play-button:hover {
+  background: #ea580c;
+}
+
+.play-button:focus-visible {
+  outline: 3px solid #fdba74;
+  outline-offset: 4px;
+}
+
 .game-header {
   display: flex;
   align-items: center;
@@ -156,5 +237,9 @@ kbd {
   .game-status {
     padding: 6px 10px;
     font-size: 0.9rem;
+  }
+
+  .menu-controls {
+    grid-template-columns: 1fr;
   }
 }

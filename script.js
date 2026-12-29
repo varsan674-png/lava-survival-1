@@ -1,6 +1,8 @@
 const canvas = document.getElementById("game-canvas");
 const gameStatus = document.getElementById("game-status");
 const levelLabel = document.getElementById("level-label");
+const startMenu = document.getElementById("start-menu");
+const playButton = document.getElementById("play-button");
 const restartButton = document.getElementById("restart-button");
 const nextLevelButton = document.getElementById("next-level-button");
 
@@ -14,6 +16,14 @@ if (!(gameStatus instanceof HTMLElement)) {
 
 if (!(levelLabel instanceof HTMLElement)) {
   throw new Error("The level label could not be found.");
+}
+
+if (!(startMenu instanceof HTMLElement)) {
+  throw new Error("The start menu could not be found.");
+}
+
+if (!(playButton instanceof HTMLButtonElement)) {
+  throw new Error("The play button could not be found.");
 }
 
 if (!(restartButton instanceof HTMLButtonElement)) {
@@ -170,6 +180,7 @@ function setStatus(message) {
 function syncActionButtons() {
   const hasNextLevel = currentLevelIndex < levels.length - 1;
   const canContinue = state === "won" && hasNextLevel;
+  restartButton.hidden = state === "menu";
   restartButton.textContent =
     state === "won" && !hasNextLevel ? "Play Again" : `Restart Level ${currentLevelIndex + 1}`;
   nextLevelButton.hidden = !canContinue;
@@ -203,6 +214,7 @@ function startLevel(levelIndex) {
   elapsedTime = 0;
   reachedRescue = false;
   state = "playing";
+  startMenu.hidden = true;
   keys.clear();
   const levelTitle = `Level ${currentLevelIndex + 1}: ${level.name}`;
   levelLabel.textContent = levelTitle;
@@ -246,7 +258,7 @@ function handleKeyDown(event) {
     return;
   }
 
-  if (key === "KeyR" && state !== "playing") {
+  if (key === "KeyR" && state !== "playing" && state !== "menu") {
     restartGame();
     return;
   }
@@ -660,6 +672,10 @@ function gameLoop(timestamp) {
 
 document.addEventListener("keydown", handleKeyDown);
 document.addEventListener("keyup", handleKeyUp);
+playButton.addEventListener("click", () => {
+  activateAudio();
+  startLevel(currentLevelIndex);
+});
 restartButton.addEventListener("click", () => {
   activateAudio();
   restartGame();
@@ -668,5 +684,7 @@ nextLevelButton.addEventListener("click", () => {
   activateAudio();
   continueToNextLevel();
 });
-startLevel(0);
+state = "menu";
+setStatus("Ready to play");
+playButton.focus();
 requestAnimationFrame(gameLoop);
