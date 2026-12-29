@@ -130,7 +130,24 @@ function handleKeyUp(event) {
   keys.delete(event.code);
 }
 
-function update(deltaTime) {
+function lavaSurfaceYAt(x, time) {
+  return lavaY + Math.sin(time * 3 + x * 0.025) * 5 +
+    Math.sin(time * 5 - x * 0.045) * 2;
+}
+
+function playerTouchesLava(time) {
+  const playerBottom = player.y + player.height;
+
+  for (let x = player.x; x <= player.x + player.width; x += 4) {
+    if (playerBottom >= lavaSurfaceYAt(x, time)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function update(deltaTime, time) {
   if (state !== "playing") {
     return;
   }
@@ -196,7 +213,7 @@ function update(deltaTime) {
     }
   }
 
-  if (player.y + player.height >= lavaY || player.y > height) {
+  if (playerTouchesLava(time) || player.y > height) {
     state = "lost";
     setStatus("Caught by the lava — press R to retry");
   } else if (remainingTime === 0) {
@@ -257,10 +274,9 @@ function drawPlatforms() {
 
 function drawLava(time) {
   context.beginPath();
-  context.moveTo(0, lavaY);
-  for (let x = 0; x <= width; x += 24) {
-    const waveY = lavaY + Math.sin(time * 3 + x * 0.025) * 5;
-    context.lineTo(x, waveY);
+  context.moveTo(0, lavaSurfaceYAt(0, time));
+  for (let x = 12; x <= width; x += 12) {
+    context.lineTo(x, lavaSurfaceYAt(x, time));
   }
   context.lineTo(width, height);
   context.lineTo(0, height);
@@ -273,9 +289,12 @@ function drawLava(time) {
   context.fillStyle = lava;
   context.fill();
 
+  context.save();
+  context.shadowColor = "#fb923c";
+  context.shadowBlur = 16;
   context.beginPath();
-  for (let x = 0; x <= width; x += 24) {
-    const waveY = lavaY + Math.sin(time * 3 + x * 0.025) * 5;
+  for (let x = 0; x <= width; x += 12) {
+    const waveY = lavaSurfaceYAt(x, time);
     if (x === 0) {
       context.moveTo(x, waveY);
     } else {
@@ -285,6 +304,7 @@ function drawLava(time) {
   context.strokeStyle = "#fed7aa";
   context.lineWidth = 3;
   context.stroke();
+  context.restore();
 
   for (let index = 0; index < 8; index += 1) {
     const x = (index * 139 + time * (25 + index * 2)) % width;
@@ -391,10 +411,11 @@ function gameLoop(timestamp) {
   const deltaTime = lastFrameTime === 0
     ? 0
     : Math.min((timestamp - lastFrameTime) / 1000, 0.05);
+  const time = timestamp / 1000;
   lastFrameTime = timestamp;
 
-  update(deltaTime);
-  render(timestamp / 1000);
+  update(deltaTime, time);
+  render(time);
   requestAnimationFrame(gameLoop);
 }
 
