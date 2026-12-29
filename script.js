@@ -492,6 +492,18 @@ function drawObstacles(time) {
   }
 }
 
+function drawLavaGlow(time) {
+  for (let x = 90; x < width; x += 195) {
+    const surfaceY = lavaSurfaceYAt(x, time);
+    const pulse = 0.75 + Math.sin(time * 2.4 + x) * 0.25;
+    const glow = context.createRadialGradient(x, surfaceY, 4, x, surfaceY, 88);
+    glow.addColorStop(0, `rgba(251, 146, 60, ${0.2 * pulse})`);
+    glow.addColorStop(1, "rgba(251, 146, 60, 0)");
+    context.fillStyle = glow;
+    context.fillRect(x - 88, surfaceY - 88, 176, 176);
+  }
+}
+
 function drawLava(time) {
   context.beginPath();
   context.moveTo(0, lavaSurfaceYAt(0, time));
@@ -511,7 +523,7 @@ function drawLava(time) {
 
   context.save();
   context.shadowColor = "#fb923c";
-  context.shadowBlur = 16;
+  context.shadowBlur = 28;
   context.beginPath();
   for (let x = 0; x <= width; x += 12) {
     const waveY = lavaSurfaceYAt(x, time);
@@ -521,10 +533,29 @@ function drawLava(time) {
       context.lineTo(x, waveY);
     }
   }
+  context.strokeStyle = "rgba(249, 115, 22, 0.9)";
+  context.lineWidth = 10;
+  context.stroke();
+  context.shadowBlur = 0;
   context.strokeStyle = "#fed7aa";
-  context.lineWidth = 3;
+  context.lineWidth = 2;
   context.stroke();
   context.restore();
+
+  for (let index = 0; index < 14; index += 1) {
+    const x = (index * 83 + time * (12 + index % 3 * 5)) % width;
+    const rise = (time * (20 + index % 4 * 7) + index * 17) % 76;
+    const y = lavaSurfaceYAt(x, time) - rise;
+    context.globalAlpha = 1 - rise / 90;
+    context.fillStyle = index % 3 === 0 ? "#fff7ae" : "#fdba74";
+    context.shadowColor = "#fb923c";
+    context.shadowBlur = 8;
+    context.beginPath();
+    context.arc(x, y, index % 3 === 0 ? 2.5 : 1.5, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.globalAlpha = 1;
+  context.shadowBlur = 0;
 
   for (let index = 0; index < 8; index += 1) {
     const x = (index * 139 + time * (25 + index * 2)) % width;
@@ -652,6 +683,7 @@ function drawOverlay() {
 function render(time) {
   drawBackground(time);
   drawPlatforms();
+  drawLavaGlow(time);
   drawLava(time);
   drawObstacles(time);
   drawPlayer();
