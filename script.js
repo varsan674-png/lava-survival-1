@@ -3,6 +3,7 @@ const gameStatus = document.getElementById("game-status");
 const levelLabel = document.getElementById("level-label");
 const startMenu = document.getElementById("start-menu");
 const playButton = document.getElementById("play-button");
+const pauseButton = document.getElementById("pause-button");
 const restartButton = document.getElementById("restart-button");
 const nextLevelButton = document.getElementById("next-level-button");
 
@@ -24,6 +25,10 @@ if (!(startMenu instanceof HTMLElement)) {
 
 if (!(playButton instanceof HTMLButtonElement)) {
   throw new Error("The play button could not be found.");
+}
+
+if (!(pauseButton instanceof HTMLButtonElement)) {
+  throw new Error("The pause button could not be found.");
 }
 
 if (!(restartButton instanceof HTMLButtonElement)) {
@@ -113,6 +118,7 @@ let remainingTime = roundDuration;
 let elapsedTime = 0;
 let reachedRescue = false;
 let lastFrameTime = 0;
+let gameTime = 0;
 let audioContext = null;
 let warnedAudioUnavailable = false;
 
@@ -180,6 +186,8 @@ function setStatus(message) {
 function syncActionButtons() {
   const hasNextLevel = currentLevelIndex < levels.length - 1;
   const canContinue = state === "won" && hasNextLevel;
+  pauseButton.hidden = state !== "playing" && state !== "paused";
+  pauseButton.textContent = state === "paused" ? "Resume" : "Pause";
   restartButton.hidden = state === "menu";
   restartButton.textContent =
     state === "won" && !hasNextLevel ? "Play Again" : `Restart Level ${currentLevelIndex + 1}`;
@@ -213,6 +221,7 @@ function startLevel(levelIndex) {
   remainingTime = roundDuration;
   elapsedTime = 0;
   reachedRescue = false;
+  gameTime = 0;
   state = "playing";
   startMenu.hidden = true;
   keys.clear();
@@ -230,6 +239,15 @@ function continueToNextLevel() {
   if (state === "won" && currentLevelIndex < levels.length - 1) {
     startLevel(currentLevelIndex + 1);
   }
+}
+
+function togglePause() {
+  if (state !== "playing" && state !== "paused") {
+    return;
+  }
+
+  state = state === "playing" ? "paused" : "playing";
+  setStatus(state === "paused" ? "Paused" : `Level ${currentLevelIndex + 1}: ${levels[currentLevelIndex].name}`);
 }
 
 function handleKeyDown(event) {
@@ -265,8 +283,7 @@ function handleKeyDown(event) {
   }
 
   if (key === "Escape" && (state === "playing" || state === "paused")) {
-    state = state === "playing" ? "paused" : "playing";
-    setStatus(state === "paused" ? "Paused" : `Level ${currentLevelIndex + 1}: ${levels[currentLevelIndex].name}`);
+    togglePause();
     return;
   }
 
@@ -695,11 +712,14 @@ function gameLoop(timestamp) {
   const deltaTime = lastFrameTime === 0
     ? 0
     : Math.min((timestamp - lastFrameTime) / 1000, 0.05);
-  const time = timestamp / 1000;
   lastFrameTime = timestamp;
 
-  update(deltaTime, time);
-  render(time);
+  if (state === "playing") {
+    gameTime += deltaTime;
+  }
+
+  update(deltaTime, gameTime);
+  render(gameTime);
   requestAnimationFrame(gameLoop);
 }
 
@@ -709,6 +729,7 @@ playButton.addEventListener("click", () => {
   activateAudio();
   startLevel(currentLevelIndex);
 });
+pauseButton.addEventListener("click", togglePause);
 restartButton.addEventListener("click", () => {
   activateAudio();
   restartGame();
