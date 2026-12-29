@@ -70,7 +70,7 @@ const levels = [
   {
     name: "Training climb",
     roundDuration: 30,
-    lavaRiseSpeed: 1.8,
+    lavaRiseSpeed: 8,
     platforms: [
       { x: 0, y: 484, width: 360, rescue: false },
       { x: 220, y: 426, width: 250, rescue: false },
@@ -84,7 +84,7 @@ const levels = [
   {
     name: "Precision climb",
     roundDuration: 30,
-    lavaRiseSpeed: 2.2,
+    lavaRiseSpeed: 10,
     platforms: [
       { x: 0, y: 484, width: 300, rescue: false },
       { x: 225, y: 418, width: 160, rescue: false },

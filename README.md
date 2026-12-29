@@ -6,7 +6,7 @@ The game opens to a start menu. Select **Play** to begin Level 1.
 
 ### Objective
 
-Climb to the rescue platform and stay alive until the 30-second rescue timer runs out. Level 1 uses broad, closely spaced platforms and steadily rising lava for practice. Level 2 has faster lava, narrow platforms, longer jumps, and moving blockers. Sprint to clear its widest gaps. The score adds one point per second survived.
+Climb to the rescue platform and stay alive until the 30-second rescue timer runs out. Level 1 uses broad, closely spaced platforms and lava rising at 8 px/s. Level 2 has faster lava rising at 10 px/s, narrow platforms, longer jumps, and moving blockers. Sprint to clear its widest gaps. The score adds one point per second survived.
 
 ### Player controls
 
