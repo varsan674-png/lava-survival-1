@@ -57,6 +57,7 @@ sky.addColorStop(1, "#7c2d12");
 let state = "playing";
 let lavaY = height - 20;
 let remainingTime = roundDuration;
+let elapsedTime = 0;
 let reachedRescue = false;
 let lastFrameTime = 0;
 
@@ -75,6 +76,7 @@ function restartGame() {
   player.walkTime = 0;
   lavaY = height - 20;
   remainingTime = roundDuration;
+  elapsedTime = 0;
   reachedRescue = false;
   state = "playing";
   keys.clear();
@@ -153,6 +155,7 @@ function update(deltaTime, time) {
   }
 
   remainingTime = Math.max(0, remainingTime - deltaTime);
+  elapsedTime = Math.min(roundDuration, elapsedTime + deltaTime);
   lavaY = Math.max(0, lavaY - lavaRiseSpeed * deltaTime);
 
   const movingLeft = keys.has("KeyA") || keys.has("ArrowLeft");
@@ -367,14 +370,32 @@ function drawPlayer() {
 
 function drawHud() {
   context.fillStyle = "rgb(15 23 42 / 78%)";
-  context.fillRect(20, 18, 210, 62);
+  context.fillRect(20, 18, 250, 136);
+  context.textAlign = "left";
+  context.fillStyle = "#fdba74";
+  context.font = "700 14px system-ui, sans-serif";
+  context.fillText("LEVEL 1 - TRAINING", 34, 40);
+
   context.fillStyle = "#f8fafc";
   context.font = "700 18px system-ui, sans-serif";
-  context.textAlign = "left";
-  context.fillText(`Rescue in: ${Math.ceil(remainingTime)}s`, 34, 44);
+  context.fillText(`Score: ${Math.floor(elapsedTime + 1e-9)}`, 34, 66);
+  context.font = "15px system-ui, sans-serif";
+  context.fillText(`Survived: ${formatTime(elapsedTime)}`, 34, 90);
+  context.fillText(`Rescue in: ${formatTime(remainingTime, true)}`, 34, 113);
+
   context.fillStyle = reachedRescue ? "#6ee7b7" : "#fdba74";
   context.font = "14px system-ui, sans-serif";
-  context.fillText(reachedRescue ? "Stay safe at the rescue point" : "Climb above the lava", 34, 66);
+  context.fillText(reachedRescue ? "Stay safe at the rescue point" : "Climb above the lava", 34, 138);
+}
+
+function formatTime(seconds, roundUp = false) {
+  const totalSeconds = Math.max(
+    0,
+    roundUp ? Math.ceil(seconds - 1e-9) : Math.floor(seconds + 1e-9),
+  );
+  const minutes = Math.floor(totalSeconds / 60);
+  const remainingSeconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
 }
 
 function drawOverlay() {

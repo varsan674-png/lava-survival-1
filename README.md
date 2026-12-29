@@ -4,7 +4,7 @@
 
 ### Objective
 
-Climb to the rescue platform and stay alive until the 60-second rescue timer runs out. Level 1 uses broad, closely spaced platforms and slowly rising lava for relaxed practice.
+Climb to the rescue platform and stay alive until the 60-second rescue timer runs out. Level 1 uses broad, closely spaced platforms and slowly rising lava for relaxed practice. The score adds one point per second survived.
 
 ### Player controls
 
