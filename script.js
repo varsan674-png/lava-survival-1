@@ -1,5 +1,6 @@
 const canvas = document.getElementById("game-canvas");
 const gameStatus = document.getElementById("game-status");
+const levelLabel = document.getElementById("level-label");
 
 if (!(canvas instanceof HTMLCanvasElement)) {
   throw new Error("The game canvas could not be found.");
@@ -7,6 +8,10 @@ if (!(canvas instanceof HTMLCanvasElement)) {
 
 if (!(gameStatus instanceof HTMLElement)) {
   throw new Error("The game status element could not be found.");
+}
+
+if (!(levelLabel instanceof HTMLElement)) {
+  throw new Error("The level label could not be found.");
 }
 
 const context = canvas.getContext("2d");
@@ -17,20 +22,42 @@ if (!context) {
 
 const width = canvas.width;
 const height = canvas.height;
-const roundDuration = 60;
 const gravity = 1300;
 const normalSpeed = 250;
 const sprintSpeed = 340;
 const jumpSpeed = 510;
-const lavaRiseSpeed = 1.4;
-const platforms = [
-  { x: 0, y: 484, width: 360, rescue: false },
-  { x: 220, y: 426, width: 250, rescue: false },
-  { x: 455, y: 368, width: 250, rescue: false },
-  { x: 245, y: 310, width: 250, rescue: false },
-  { x: 480, y: 252, width: 250, rescue: false },
-  { x: 270, y: 194, width: 320, rescue: true },
+const levels = [
+  {
+    name: "Training climb",
+    roundDuration: 60,
+    lavaRiseSpeed: 1.4,
+    platforms: [
+      { x: 0, y: 484, width: 360, rescue: false },
+      { x: 220, y: 426, width: 250, rescue: false },
+      { x: 455, y: 368, width: 250, rescue: false },
+      { x: 245, y: 310, width: 250, rescue: false },
+      { x: 480, y: 252, width: 250, rescue: false },
+      { x: 270, y: 194, width: 320, rescue: true },
+    ],
+  },
+  {
+    name: "Precision climb",
+    roundDuration: 60,
+    lavaRiseSpeed: 1.4,
+    platforms: [
+      { x: 0, y: 484, width: 300, rescue: false },
+      { x: 235, y: 418, width: 150, rescue: false },
+      { x: 470, y: 352, width: 145, rescue: false },
+      { x: 250, y: 286, width: 145, rescue: false },
+      { x: 485, y: 220, width: 140, rescue: false },
+      { x: 710, y: 154, width: 200, rescue: true },
+    ],
+  },
 ];
+let currentLevelIndex = 0;
+let platforms = levels[currentLevelIndex].platforms;
+let roundDuration = levels[currentLevelIndex].roundDuration;
+let lavaRiseSpeed = levels[currentLevelIndex].lavaRiseSpeed;
 const stars = Array.from({ length: 45 }, (_, index) => ({
   x: (index * 197 + 83) % width,
   y: (index * 89 + 29) % 300,
@@ -65,7 +92,13 @@ function setStatus(message) {
   gameStatus.textContent = message;
 }
 
-function restartGame() {
+function startLevel(levelIndex) {
+  currentLevelIndex = levelIndex;
+  const level = levels[currentLevelIndex];
+  platforms = level.platforms;
+  roundDuration = level.roundDuration;
+  lavaRiseSpeed = level.lavaRiseSpeed;
+
   player.x = 64;
   player.y = platforms[0].y - player.height;
   player.velocityX = 0;
@@ -80,7 +113,13 @@ function restartGame() {
   reachedRescue = false;
   state = "playing";
   keys.clear();
-  setStatus("Climb to the rescue point");
+  const levelTitle = `Level ${currentLevelIndex + 1}: ${level.name}`;
+  levelLabel.textContent = levelTitle;
+  setStatus(levelTitle);
+}
+
+function restartGame() {
+  startLevel(currentLevelIndex);
 }
 
 function handleKeyDown(event) {
@@ -97,10 +136,16 @@ function handleKeyDown(event) {
     "ShiftRight",
     "Escape",
     "KeyR",
+    "Enter",
   ];
 
   if (handledKeys.includes(key)) {
     event.preventDefault();
+  }
+
+  if (key === "Enter" && state === "won" && currentLevelIndex < levels.length - 1) {
+    startLevel(currentLevelIndex + 1);
+    return;
   }
 
   if (key === "KeyR" && state !== "playing") {
@@ -110,7 +155,7 @@ function handleKeyDown(event) {
 
   if (key === "Escape" && (state === "playing" || state === "paused")) {
     state = state === "playing" ? "paused" : "playing";
-    setStatus(state === "paused" ? "Paused" : "Climb to the rescue point");
+    setStatus(state === "paused" ? "Paused" : `Level ${currentLevelIndex + 1}: ${levels[currentLevelIndex].name}`);
     return;
   }
 
@@ -222,7 +267,11 @@ function update(deltaTime, time) {
   } else if (remainingTime === 0) {
     if (reachedRescue) {
       state = "won";
-      setStatus("Rescued! Press R to play again");
+      setStatus(
+        currentLevelIndex < levels.length - 1
+          ? `Level complete — press Enter for Level ${currentLevelIndex + 2}`
+          : "Rescued! Press R to play again",
+      );
     } else {
       state = "lost";
       setStatus("Rescue missed — press R to retry");
@@ -374,7 +423,11 @@ function drawHud() {
   context.textAlign = "left";
   context.fillStyle = "#fdba74";
   context.font = "700 14px system-ui, sans-serif";
-  context.fillText("LEVEL 1 - TRAINING", 34, 40);
+  context.fillText(
+    `LEVEL ${currentLevelIndex + 1} - ${levels[currentLevelIndex].name.toUpperCase()}`,
+    34,
+    40,
+  );
 
   context.fillStyle = "#f8fafc";
   context.font = "700 18px system-ui, sans-serif";
@@ -408,12 +461,21 @@ function drawOverlay() {
   context.textAlign = "center";
   context.fillStyle = state === "won" ? "#6ee7b7" : "#f8fafc";
   context.font = "700 38px system-ui, sans-serif";
-  const title = state === "paused" ? "Paused" : state === "won" ? "Rescued!" : "Game Over";
+  const hasNextLevel = currentLevelIndex < levels.length - 1;
+  const title = state === "paused"
+    ? "Paused"
+    : state === "won"
+      ? hasNextLevel ? "Level Complete!" : "Rescued!"
+      : "Game Over";
   context.fillText(title, width / 2, height / 2 - 8);
   context.fillStyle = "#e2e8f0";
   context.font = "18px system-ui, sans-serif";
   context.fillText(
-    state === "paused" ? "Press Esc to continue" : "Press R to play again",
+    state === "paused"
+      ? "Press Esc to continue"
+      : state === "won" && hasNextLevel
+        ? `Press Enter for Level ${currentLevelIndex + 2}`
+        : "Press R to play again",
     width / 2,
     height / 2 + 28,
   );
@@ -442,5 +504,5 @@ function gameLoop(timestamp) {
 
 document.addEventListener("keydown", handleKeyDown);
 document.addEventListener("keyup", handleKeyUp);
-setStatus("Climb to the rescue point");
+startLevel(0);
 requestAnimationFrame(gameLoop);
