@@ -1,7 +1,12 @@
 const canvas = document.getElementById("game-canvas");
+const gameStatus = document.getElementById("game-status");
 
 if (!(canvas instanceof HTMLCanvasElement)) {
   throw new Error("The game canvas could not be found.");
+}
+
+if (!(gameStatus instanceof HTMLElement)) {
+  throw new Error("The game status element could not be found.");
 }
 
 const context = canvas.getContext("2d");
@@ -10,14 +15,339 @@ if (!context) {
   throw new Error("A 2D canvas context is not available.");
 }
 
-context.fillStyle = "#0b1220";
-context.fillRect(0, 0, canvas.width, canvas.height);
+const width = canvas.width;
+const height = canvas.height;
+const roundDuration = 45;
+const gravity = 1300;
+const normalSpeed = 250;
+const sprintSpeed = 340;
+const jumpSpeed = 510;
+const lavaRiseSpeed = 4.2;
+const platforms = [
+  { x: 0, y: 484, width: 280, rescue: false },
+  { x: 200, y: 405, width: 170, rescue: false },
+  { x: 430, y: 326, width: 165, rescue: false },
+  { x: 665, y: 247, width: 165, rescue: false },
+  { x: 430, y: 168, width: 165, rescue: false },
+  { x: 700, y: 89, width: 220, rescue: true },
+];
+const stars = Array.from({ length: 45 }, (_, index) => ({
+  x: (index * 197 + 83) % width,
+  y: (index * 89 + 29) % 300,
+  radius: index % 4 === 0 ? 2 : 1,
+}));
+const keys = new Set();
+const player = {
+  x: 64,
+  y: platforms[0].y - 34,
+  width: 26,
+  height: 34,
+  velocityX: 0,
+  velocityY: 0,
+  grounded: true,
+  jumpQueued: false,
+};
+const sky = context.createLinearGradient(0, 0, 0, height);
+sky.addColorStop(0, "#172554");
+sky.addColorStop(0.62, "#312e4b");
+sky.addColorStop(1, "#7c2d12");
 
-context.fillStyle = "#fb923c";
-context.font = "700 32px system-ui, sans-serif";
-context.textAlign = "center";
-context.fillText("Lava Survival", canvas.width / 2, canvas.height / 2 - 12);
+let state = "playing";
+let lavaY = height - 20;
+let remainingTime = roundDuration;
+let reachedRescue = false;
+let lastFrameTime = 0;
 
-context.fillStyle = "#d1d5db";
-context.font = "18px system-ui, sans-serif";
-context.fillText("Game setup ready", canvas.width / 2, canvas.height / 2 + 24);
+function setStatus(message) {
+  gameStatus.textContent = message;
+}
+
+function restartGame() {
+  player.x = 64;
+  player.y = platforms[0].y - player.height;
+  player.velocityX = 0;
+  player.velocityY = 0;
+  player.grounded = true;
+  player.jumpQueued = false;
+  lavaY = height - 20;
+  remainingTime = roundDuration;
+  reachedRescue = false;
+  state = "playing";
+  keys.clear();
+  setStatus("Climb to the rescue point");
+}
+
+function handleKeyDown(event) {
+  const key = event.code;
+  const handledKeys = [
+    "KeyA",
+    "KeyD",
+    "KeyW",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "Space",
+    "ShiftLeft",
+    "ShiftRight",
+    "Escape",
+    "KeyR",
+  ];
+
+  if (handledKeys.includes(key)) {
+    event.preventDefault();
+  }
+
+  if (key === "KeyR" && state !== "playing") {
+    restartGame();
+    return;
+  }
+
+  if (key === "Escape" && (state === "playing" || state === "paused")) {
+    state = state === "playing" ? "paused" : "playing";
+    setStatus(state === "paused" ? "Paused" : "Climb to the rescue point");
+    return;
+  }
+
+  if (state !== "playing") {
+    return;
+  }
+
+  keys.add(key);
+  if (!event.repeat && ["KeyW", "ArrowUp", "Space"].includes(key)) {
+    player.jumpQueued = true;
+  }
+}
+
+function handleKeyUp(event) {
+  keys.delete(event.code);
+}
+
+function update(deltaTime) {
+  if (state !== "playing") {
+    return;
+  }
+
+  remainingTime = Math.max(0, remainingTime - deltaTime);
+  lavaY = Math.max(0, lavaY - lavaRiseSpeed * deltaTime);
+
+  const movingLeft = keys.has("KeyA") || keys.has("ArrowLeft");
+  const movingRight = keys.has("KeyD") || keys.has("ArrowRight");
+  const sprinting = keys.has("ShiftLeft") || keys.has("ShiftRight");
+  const movement = Number(movingRight) - Number(movingLeft);
+
+  player.velocityX = movement * (sprinting ? sprintSpeed : normalSpeed);
+  player.x = Math.max(
+    0,
+    Math.min(width - player.width, player.x + player.velocityX * deltaTime),
+  );
+
+  if (player.jumpQueued && player.grounded) {
+    player.velocityY = -jumpSpeed;
+    player.grounded = false;
+    player.jumpQueued = false;
+  }
+
+  const previousBottom = player.y + player.height;
+  player.velocityY += gravity * deltaTime;
+  player.y += player.velocityY * deltaTime;
+  player.grounded = false;
+
+  if (player.velocityY >= 0) {
+    for (const platform of platforms) {
+      const currentBottom = player.y + player.height;
+      const overlapsPlatform =
+        player.x + player.width > platform.x &&
+        player.x < platform.x + platform.width;
+
+      if (
+        overlapsPlatform &&
+        previousBottom <= platform.y &&
+        currentBottom >= platform.y
+      ) {
+        player.y = platform.y - player.height;
+        player.velocityY = 0;
+        player.grounded = true;
+
+        if (platform.rescue && !reachedRescue) {
+          reachedRescue = true;
+          setStatus("At the rescue point — hold on!");
+        }
+        break;
+      }
+    }
+  }
+
+  if (player.y + player.height >= lavaY || player.y > height) {
+    state = "lost";
+    setStatus("Caught by the lava — press R to retry");
+  } else if (remainingTime === 0) {
+    if (reachedRescue) {
+      state = "won";
+      setStatus("Rescued! Press R to play again");
+    } else {
+      state = "lost";
+      setStatus("Rescue missed — press R to retry");
+    }
+  }
+}
+
+function drawBackground(time) {
+  context.fillStyle = sky;
+  context.fillRect(0, 0, width, height);
+
+  for (const star of stars) {
+    context.globalAlpha = 0.55 + Math.sin(time * 2 + star.x) * 0.25;
+    context.fillStyle = "#fff7ed";
+    context.beginPath();
+    context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.globalAlpha = 1;
+
+  context.fillStyle = "rgb(15 23 42 / 18%)";
+  context.beginPath();
+  context.moveTo(0, 345);
+  context.lineTo(145, 220);
+  context.lineTo(285, 345);
+  context.lineTo(440, 190);
+  context.lineTo(630, 345);
+  context.lineTo(785, 225);
+  context.lineTo(960, 355);
+  context.lineTo(960, height);
+  context.lineTo(0, height);
+  context.closePath();
+  context.fill();
+}
+
+function drawPlatforms() {
+  for (const platform of platforms) {
+    context.fillStyle = platform.rescue ? "#047857" : "#475569";
+    context.fillRect(platform.x, platform.y, platform.width, 18);
+
+    context.fillStyle = platform.rescue ? "#34d399" : "#94a3b8";
+    context.fillRect(platform.x, platform.y, platform.width, 7);
+
+    if (platform.rescue) {
+      context.fillStyle = "#a7f3d0";
+      context.font = "700 14px system-ui, sans-serif";
+      context.textAlign = "center";
+      context.fillText("RESCUE", platform.x + platform.width / 2, platform.y - 12);
+    }
+  }
+}
+
+function drawLava(time) {
+  context.beginPath();
+  context.moveTo(0, lavaY);
+  for (let x = 0; x <= width; x += 24) {
+    const waveY = lavaY + Math.sin(time * 3 + x * 0.025) * 5;
+    context.lineTo(x, waveY);
+  }
+  context.lineTo(width, height);
+  context.lineTo(0, height);
+  context.closePath();
+
+  const lava = context.createLinearGradient(0, lavaY, 0, height);
+  lava.addColorStop(0, "#fb923c");
+  lava.addColorStop(0.18, "#ea580c");
+  lava.addColorStop(1, "#9a3412");
+  context.fillStyle = lava;
+  context.fill();
+
+  context.beginPath();
+  for (let x = 0; x <= width; x += 24) {
+    const waveY = lavaY + Math.sin(time * 3 + x * 0.025) * 5;
+    if (x === 0) {
+      context.moveTo(x, waveY);
+    } else {
+      context.lineTo(x, waveY);
+    }
+  }
+  context.strokeStyle = "#fed7aa";
+  context.lineWidth = 3;
+  context.stroke();
+
+  for (let index = 0; index < 8; index += 1) {
+    const x = (index * 139 + time * (25 + index * 2)) % width;
+    const y = lavaY + 22 + ((index * 47 + time * 20) % Math.max(24, height - lavaY - 24));
+    context.fillStyle = "rgb(255 237 213 / 55%)";
+    context.beginPath();
+    context.arc(x, y, 2 + (index % 3), 0, Math.PI * 2);
+    context.fill();
+  }
+}
+
+function drawPlayer() {
+  context.fillStyle = "#1e293b";
+  context.fillRect(player.x + 3, player.y + 13, player.width - 6, player.height - 13);
+
+  context.fillStyle = "#60a5fa";
+  context.fillRect(player.x, player.y + 15, player.width, player.height - 15);
+
+  context.fillStyle = "#fed7aa";
+  context.beginPath();
+  context.arc(player.x + player.width / 2, player.y + 9, 9, 0, Math.PI * 2);
+  context.fill();
+
+  context.fillStyle = "#0f172a";
+  context.fillRect(player.x + 8, player.y + 7, 3, 3);
+  context.fillRect(player.x + 16, player.y + 7, 3, 3);
+}
+
+function drawHud() {
+  context.fillStyle = "rgb(15 23 42 / 78%)";
+  context.fillRect(20, 18, 210, 62);
+  context.fillStyle = "#f8fafc";
+  context.font = "700 18px system-ui, sans-serif";
+  context.textAlign = "left";
+  context.fillText(`Rescue in: ${Math.ceil(remainingTime)}s`, 34, 44);
+  context.fillStyle = reachedRescue ? "#6ee7b7" : "#fdba74";
+  context.font = "14px system-ui, sans-serif";
+  context.fillText(reachedRescue ? "Stay safe at the rescue point" : "Climb above the lava", 34, 66);
+}
+
+function drawOverlay() {
+  if (state !== "paused" && state !== "won" && state !== "lost") {
+    return;
+  }
+
+  context.fillStyle = "rgb(2 6 23 / 68%)";
+  context.fillRect(0, 0, width, height);
+  context.textAlign = "center";
+  context.fillStyle = state === "won" ? "#6ee7b7" : "#f8fafc";
+  context.font = "700 38px system-ui, sans-serif";
+  const title = state === "paused" ? "Paused" : state === "won" ? "Rescued!" : "Game Over";
+  context.fillText(title, width / 2, height / 2 - 8);
+  context.fillStyle = "#e2e8f0";
+  context.font = "18px system-ui, sans-serif";
+  context.fillText(
+    state === "paused" ? "Press Esc to continue" : "Press R to play again",
+    width / 2,
+    height / 2 + 28,
+  );
+}
+
+function render(time) {
+  drawBackground(time);
+  drawPlatforms();
+  drawLava(time);
+  drawPlayer();
+  drawHud();
+  drawOverlay();
+}
+
+function gameLoop(timestamp) {
+  const deltaTime = lastFrameTime === 0
+    ? 0
+    : Math.min((timestamp - lastFrameTime) / 1000, 0.05);
+  lastFrameTime = timestamp;
+
+  update(deltaTime);
+  render(timestamp / 1000);
+  requestAnimationFrame(gameLoop);
+}
+
+document.addEventListener("keydown", handleKeyDown);
+document.addEventListener("keyup", handleKeyUp);
+setStatus("Climb to the rescue point");
+requestAnimationFrame(gameLoop);
