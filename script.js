@@ -219,6 +219,7 @@ function startLevel(levelIndex) {
   const levelTitle = `Level ${currentLevelIndex + 1}: ${level.name}`;
   levelLabel.textContent = levelTitle;
   setStatus(levelTitle);
+  canvas.focus();
 }
 
 function restartGame() {
