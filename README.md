@@ -19,6 +19,8 @@ Climb to the rescue platform and stay alive until the 60-second rescue timer run
 
 Use the on-screen Restart button to restart the current level at any time. The Continue button appears after completing a level.
 
+Jump, landing, lava-contact, and game-over sounds are synthesized with Web Audio after the first user interaction.
+
 ### Rules
 
 - The lava rises slowly throughout the 60-second round, making lower platforms unsafe over time.

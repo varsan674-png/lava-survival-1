@@ -103,6 +103,64 @@ let remainingTime = roundDuration;
 let elapsedTime = 0;
 let reachedRescue = false;
 let lastFrameTime = 0;
+let audioContext = null;
+let warnedAudioUnavailable = false;
+
+const soundEffects = {
+  jump: { startFrequency: 280, endFrequency: 620, duration: 0.14, volume: 0.08, type: "triangle" },
+  land: { startFrequency: 190, endFrequency: 95, duration: 0.12, volume: 0.07, type: "sine" },
+  lava: { startFrequency: 110, endFrequency: 62, duration: 0.42, volume: 0.08, type: "sawtooth" },
+  gameOver: { startFrequency: 240, endFrequency: 55, duration: 0.62, volume: 0.1, type: "triangle" },
+};
+
+function activateAudio() {
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextConstructor) {
+    if (!warnedAudioUnavailable) {
+      console.warn("Web Audio is unavailable; sound effects are disabled.");
+      warnedAudioUnavailable = true;
+    }
+    return null;
+  }
+
+  if (!audioContext) {
+    audioContext = new AudioContextConstructor();
+  }
+
+  if (audioContext.state === "suspended") {
+    audioContext.resume().catch((error) => {
+      console.warn("Could not resume game audio.", error);
+    });
+  }
+
+  return audioContext;
+}
+
+function playSound(name) {
+  const audio = activateAudio();
+  const effect = soundEffects[name];
+
+  if (!audio || !effect) {
+    return;
+  }
+
+  const oscillator = audio.createOscillator();
+  const volume = audio.createGain();
+  const startTime = audio.currentTime;
+  const endTime = startTime + effect.duration;
+
+  oscillator.type = effect.type;
+  oscillator.frequency.setValueAtTime(effect.startFrequency, startTime);
+  oscillator.frequency.exponentialRampToValueAtTime(effect.endFrequency, endTime);
+  volume.gain.setValueAtTime(0.0001, startTime);
+  volume.gain.exponentialRampToValueAtTime(effect.volume, startTime + 0.015);
+  volume.gain.exponentialRampToValueAtTime(0.0001, endTime);
+  oscillator.connect(volume);
+  volume.connect(audio.destination);
+  oscillator.start(startTime);
+  oscillator.stop(endTime);
+}
 
 function setStatus(message) {
   gameStatus.textContent = message;
@@ -180,6 +238,7 @@ function handleKeyDown(event) {
 
   if (handledKeys.includes(key)) {
     event.preventDefault();
+    activateAudio();
   }
 
   if (key === "Enter" && state === "won" && currentLevelIndex < levels.length - 1) {
@@ -270,6 +329,7 @@ function update(deltaTime, time) {
   const movingRight = keys.has("KeyD") || keys.has("ArrowRight");
   const sprinting = keys.has("ShiftLeft") || keys.has("ShiftRight");
   const movement = Number(movingRight) - Number(movingLeft);
+  const wasGrounded = player.grounded;
 
   player.velocityX = movement * (sprinting ? sprintSpeed : normalSpeed);
   if (movement !== 0) {
@@ -285,6 +345,7 @@ function update(deltaTime, time) {
     player.velocityY = -jumpSpeed;
     player.grounded = false;
     player.jumpQueued = false;
+    playSound("jump");
   }
 
   const previousBottom = player.y + player.height;
@@ -316,6 +377,9 @@ function update(deltaTime, time) {
       player.y = landingPlatform.y - player.height;
       player.velocityY = 0;
       player.grounded = true;
+      if (!wasGrounded) {
+        playSound("land");
+      }
 
       if (landingPlatform.rescue && !reachedRescue) {
         reachedRescue = true;
@@ -326,9 +390,16 @@ function update(deltaTime, time) {
 
   if (playerTouchesObstacle()) {
     state = "lost";
+    playSound("gameOver");
     setStatus("Hit a moving blocker — press R to retry");
-  } else if (playerTouchesLava(time) || player.y > height) {
+  } else if (playerTouchesLava(time)) {
     state = "lost";
+    playSound("lava");
+    playSound("gameOver");
+    setStatus("Caught by the lava — press R to retry");
+  } else if (player.y > height) {
+    state = "lost";
+    playSound("gameOver");
     setStatus("Caught by the lava — press R to retry");
   } else if (remainingTime === 0) {
     if (reachedRescue) {
@@ -340,6 +411,7 @@ function update(deltaTime, time) {
       );
     } else {
       state = "lost";
+      playSound("gameOver");
       setStatus("Rescue missed — press R to retry");
     }
   }
@@ -588,7 +660,13 @@ function gameLoop(timestamp) {
 
 document.addEventListener("keydown", handleKeyDown);
 document.addEventListener("keyup", handleKeyUp);
-restartButton.addEventListener("click", restartGame);
-nextLevelButton.addEventListener("click", continueToNextLevel);
+restartButton.addEventListener("click", () => {
+  activateAudio();
+  restartGame();
+});
+nextLevelButton.addEventListener("click", () => {
+  activateAudio();
+  continueToNextLevel();
+});
 startLevel(0);
 requestAnimationFrame(gameLoop);
