@@ -12,7 +12,6 @@
 }
 
 body {
-  min-width: 320px;
   min-height: 100vh;
   margin: 0;
   padding: 32px 20px;
@@ -35,7 +34,6 @@ body {
   padding: 24px;
   background: rgb(3 7 18 / 88%);
   overflow-y: auto;
-  overflow-y: auto;
 }
 
 .start-menu[hidden] {
@@ -50,8 +48,6 @@ body {
   background: linear-gradient(160deg, #1f2937, #0b1220);
   box-shadow: 0 28px 80px rgb(0 0 0 / 55%);
   text-align: center;
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
   max-height: calc(100vh - 48px);
   overflow-y: auto;
 }
@@ -209,7 +205,6 @@ canvas {
 .game-actions {
   display: flex;
   flex-wrap: wrap;
-  flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
   margin-top: 14px;
@@ -284,7 +279,27 @@ kbd {
   .game-header {
     align-items: flex-start;
     flex-wrap: wrap;
-    flex-wrap: wrap;
+  }
+
+  .game-hud {
+    top: 6px;
+    left: 6px;
+    width: calc(100% - 12px);
+    padding: 6px 8px;
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+
+  .hud-level {
+    margin-bottom: 3px !important;
+  }
+
+  .hud-counters {
+    gap: 2px 6px;
+  }
+
+  .hud-guidance {
+    margin-top: 3px !important;
   }
 
   .game-status {
