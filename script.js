@@ -69,7 +69,7 @@ const jumpSpeed = 510;
 const levels = [
   {
     name: "Training climb",
-    roundDuration: 60,
+    roundDuration: 30,
     lavaRiseSpeed: 1.8,
     platforms: [
       { x: 0, y: 484, width: 360, rescue: false },
@@ -83,7 +83,7 @@ const levels = [
   },
   {
     name: "Precision climb",
-    roundDuration: 60,
+    roundDuration: 30,
     lavaRiseSpeed: 2.2,
     platforms: [
       { x: 0, y: 484, width: 300, rescue: false },
