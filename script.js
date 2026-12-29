@@ -44,18 +44,18 @@ const levels = [
   {
     name: "Precision climb",
     roundDuration: 60,
-    lavaRiseSpeed: 1.4,
+    lavaRiseSpeed: 2.2,
     platforms: [
       { x: 0, y: 484, width: 300, rescue: false },
-      { x: 235, y: 418, width: 150, rescue: false },
-      { x: 470, y: 352, width: 145, rescue: false },
-      { x: 250, y: 286, width: 145, rescue: false },
-      { x: 485, y: 220, width: 140, rescue: false },
-      { x: 710, y: 154, width: 200, rescue: true },
+      { x: 225, y: 418, width: 160, rescue: false },
+      { x: 485, y: 352, width: 145, rescue: false },
+      { x: 235, y: 286, width: 145, rescue: false },
+      { x: 540, y: 220, width: 140, rescue: false },
+      { x: 760, y: 154, width: 150, rescue: true },
     ],
     obstacles: [
-      { startX: 540, minX: 540, maxX: 575, y: 320, width: 28, height: 32, speed: 75, direction: 1 },
-      { startX: 570, minX: 565, maxX: 590, y: 188, width: 28, height: 32, speed: 80, direction: -1 },
+      { startX: 525, minX: 500, maxX: 600, y: 320, width: 28, height: 32, speed: 55, direction: 1 },
+      { startX: 630, minX: 585, maxX: 645, y: 188, width: 28, height: 32, speed: 65, direction: -1 },
     ],
   },
 ];
