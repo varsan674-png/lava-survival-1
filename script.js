@@ -17,19 +17,19 @@ if (!context) {
 
 const width = canvas.width;
 const height = canvas.height;
-const roundDuration = 45;
+const roundDuration = 60;
 const gravity = 1300;
 const normalSpeed = 250;
 const sprintSpeed = 340;
 const jumpSpeed = 510;
-const lavaRiseSpeed = 4.2;
+const lavaRiseSpeed = 1.4;
 const platforms = [
-  { x: 0, y: 484, width: 280, rescue: false },
-  { x: 200, y: 405, width: 170, rescue: false },
-  { x: 430, y: 326, width: 165, rescue: false },
-  { x: 665, y: 247, width: 165, rescue: false },
-  { x: 430, y: 168, width: 165, rescue: false },
-  { x: 700, y: 89, width: 220, rescue: true },
+  { x: 0, y: 484, width: 360, rescue: false },
+  { x: 220, y: 426, width: 250, rescue: false },
+  { x: 455, y: 368, width: 250, rescue: false },
+  { x: 245, y: 310, width: 250, rescue: false },
+  { x: 480, y: 252, width: 250, rescue: false },
+  { x: 270, y: 194, width: 320, rescue: true },
 ];
 const stars = Array.from({ length: 45 }, (_, index) => ({
   x: (index * 197 + 83) % width,

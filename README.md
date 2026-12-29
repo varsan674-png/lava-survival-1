@@ -4,7 +4,7 @@
 
 ### Objective
 
-Climb to the rescue platform and stay alive until the 45-second rescue timer runs out. Your survival time is your score.
+Climb to the rescue platform and stay alive until the 60-second rescue timer runs out. Level 1 uses broad, closely spaced platforms and slowly rising lava for relaxed practice.
 
 ### Player controls
 
@@ -18,7 +18,7 @@ Climb to the rescue platform and stay alive until the 45-second rescue timer run
 
 ### Rules
 
-- The lava rises throughout the 45-second round, making lower platforms unsafe over time.
+- The lava rises slowly throughout the 60-second round, making lower platforms unsafe over time.
 - Touching lava or falling off the level ends the run.
 - Platforms above the lava are safe places to stand; keep moving upward as the lava rises.
 - Sprinting helps cover distance, but is not required to complete the course.
