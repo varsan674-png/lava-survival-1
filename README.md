@@ -15,7 +15,7 @@ Climb to the rescue platform and stay alive until the 60-second rescue timer run
 | Move | `A` / `D` or left / right arrow keys |
 | Jump | `W`, up arrow, or `Space` |
 | Sprint | Hold `Shift` |
-| Pause / resume | `Esc` |
+| Pause / resume | Pause button or `Esc` |
 | Restart after a run | `R` |
 | Continue after completing a level | `Enter` |
 
