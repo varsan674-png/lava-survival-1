@@ -39,13 +39,15 @@ const stars = Array.from({ length: 45 }, (_, index) => ({
 const keys = new Set();
 const player = {
   x: 64,
-  y: platforms[0].y - 34,
-  width: 26,
-  height: 34,
+  y: platforms[0].y - 40,
+  width: 30,
+  height: 40,
   velocityX: 0,
   velocityY: 0,
+  facing: 1,
   grounded: true,
   jumpQueued: false,
+  walkTime: 0,
 };
 const sky = context.createLinearGradient(0, 0, 0, height);
 sky.addColorStop(0, "#172554");
@@ -67,8 +69,10 @@ function restartGame() {
   player.y = platforms[0].y - player.height;
   player.velocityX = 0;
   player.velocityY = 0;
+  player.facing = 1;
   player.grounded = true;
   player.jumpQueued = false;
+  player.walkTime = 0;
   lavaY = height - 20;
   remainingTime = roundDuration;
   reachedRescue = false;
@@ -136,10 +140,14 @@ function update(deltaTime) {
   const movement = Number(movingRight) - Number(movingLeft);
 
   player.velocityX = movement * (sprinting ? sprintSpeed : normalSpeed);
+  if (movement !== 0) {
+    player.facing = movement;
+  }
   player.x = Math.max(
     0,
     Math.min(width - player.width, player.x + player.velocityX * deltaTime),
   );
+  player.walkTime += movement !== 0 && player.grounded ? deltaTime * 12 : 0;
 
   if (player.jumpQueued && player.grounded) {
     player.velocityY = -jumpSpeed;
@@ -278,20 +286,52 @@ function drawLava(time) {
 }
 
 function drawPlayer() {
-  context.fillStyle = "#1e293b";
-  context.fillRect(player.x + 3, player.y + 13, player.width - 6, player.height - 13);
+  const centerX = player.x + player.width / 2;
+  const step = player.grounded && player.velocityX !== 0
+    ? Math.sin(player.walkTime) * 3
+    : 0;
 
-  context.fillStyle = "#60a5fa";
-  context.fillRect(player.x, player.y + 15, player.width, player.height - 15);
-
-  context.fillStyle = "#fed7aa";
+  context.fillStyle = "rgb(2 6 23 / 35%)";
   context.beginPath();
-  context.arc(player.x + player.width / 2, player.y + 9, 9, 0, Math.PI * 2);
+  context.ellipse(centerX, player.y + player.height, 13, 3, 0, 0, Math.PI * 2);
   context.fill();
 
-  context.fillStyle = "#0f172a";
-  context.fillRect(player.x + 8, player.y + 7, 3, 3);
-  context.fillRect(player.x + 16, player.y + 7, 3, 3);
+  context.save();
+  context.translate(centerX, player.y);
+  context.scale(player.facing, 1);
+
+  context.fillStyle = "#713f12";
+  context.fillRect(-14, 15, 8, 14);
+  context.fillStyle = "#fbbf24";
+  context.fillRect(-13, 17, 5, 7);
+
+  context.fillStyle = "#1d4ed8";
+  context.fillRect(-7, 27 + step, 6, 10);
+  context.fillRect(2, 27 - step, 6, 10);
+  context.fillStyle = "#172554";
+  context.fillRect(-8, 36 + step, 8, 4);
+  context.fillRect(1, 36 - step, 8, 4);
+
+  context.fillStyle = "#ea580c";
+  context.fillRect(-9, 14, 18, 15);
+  context.fillStyle = "#fdba74";
+  context.fillRect(-7, 16, 14, 3);
+
+  context.fillStyle = "#fed7aa";
+  context.fillRect(-12, 17, 4, 10);
+  context.fillRect(8, 17, 4, 10);
+  context.fillRect(-5, 4, 10, 13);
+  context.beginPath();
+  context.arc(0, 9, 8, 0, Math.PI * 2);
+  context.fill();
+
+  context.fillStyle = "#451a03";
+  context.fillRect(-8, 3, 15, 5);
+  context.fillRect(-8, 6, 3, 4);
+  context.fillStyle = "#1f2937";
+  context.fillRect(3, 9, 2, 2);
+
+  context.restore();
 }
 
 function drawHud() {
