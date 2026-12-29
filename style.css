@@ -76,6 +76,37 @@ canvas {
   height: auto;
 }
 
+.game-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.game-actions button {
+  padding: 10px 16px;
+  border: 1px solid #fb923c;
+  border-radius: 8px;
+  background: #c2410c;
+  color: #fff7ed;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.game-actions button:hover {
+  background: #ea580c;
+}
+
+.game-actions button:focus-visible {
+  outline: 3px solid #fdba74;
+  outline-offset: 3px;
+}
+
+.game-actions button[hidden] {
+  display: none;
+}
+
 .instructions {
   margin-top: 20px;
   color: #d1d5db;

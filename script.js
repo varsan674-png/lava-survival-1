@@ -1,6 +1,8 @@
 const canvas = document.getElementById("game-canvas");
 const gameStatus = document.getElementById("game-status");
 const levelLabel = document.getElementById("level-label");
+const restartButton = document.getElementById("restart-button");
+const nextLevelButton = document.getElementById("next-level-button");
 
 if (!(canvas instanceof HTMLCanvasElement)) {
   throw new Error("The game canvas could not be found.");
@@ -12,6 +14,14 @@ if (!(gameStatus instanceof HTMLElement)) {
 
 if (!(levelLabel instanceof HTMLElement)) {
   throw new Error("The level label could not be found.");
+}
+
+if (!(restartButton instanceof HTMLButtonElement)) {
+  throw new Error("The restart button could not be found.");
+}
+
+if (!(nextLevelButton instanceof HTMLButtonElement)) {
+  throw new Error("The next-level button could not be found.");
 }
 
 const context = canvas.getContext("2d");
@@ -96,6 +106,19 @@ let lastFrameTime = 0;
 
 function setStatus(message) {
   gameStatus.textContent = message;
+  syncActionButtons();
+}
+
+function syncActionButtons() {
+  const hasNextLevel = currentLevelIndex < levels.length - 1;
+  const canContinue = state === "won" && hasNextLevel;
+  restartButton.textContent =
+    state === "won" && !hasNextLevel ? "Play Again" : `Restart Level ${currentLevelIndex + 1}`;
+  nextLevelButton.hidden = !canContinue;
+
+  if (canContinue) {
+    nextLevelButton.textContent = `Continue to Level ${currentLevelIndex + 2}`;
+  }
 }
 
 function startLevel(levelIndex) {
@@ -132,6 +155,12 @@ function restartGame() {
   startLevel(currentLevelIndex);
 }
 
+function continueToNextLevel() {
+  if (state === "won" && currentLevelIndex < levels.length - 1) {
+    startLevel(currentLevelIndex + 1);
+  }
+}
+
 function handleKeyDown(event) {
   const key = event.code;
   const handledKeys = [
@@ -154,7 +183,7 @@ function handleKeyDown(event) {
   }
 
   if (key === "Enter" && state === "won" && currentLevelIndex < levels.length - 1) {
-    startLevel(currentLevelIndex + 1);
+    continueToNextLevel();
     return;
   }
 
@@ -559,5 +588,7 @@ function gameLoop(timestamp) {
 
 document.addEventListener("keydown", handleKeyDown);
 document.addEventListener("keyup", handleKeyUp);
+restartButton.addEventListener("click", restartGame);
+nextLevelButton.addEventListener("click", continueToNextLevel);
 startLevel(0);
 requestAnimationFrame(gameLoop);
