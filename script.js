@@ -165,6 +165,8 @@ function update(deltaTime) {
   player.grounded = false;
 
   if (player.velocityY >= 0) {
+    let landingPlatform = null;
+
     for (const platform of platforms) {
       const currentBottom = player.y + player.height;
       const overlapsPlatform =
@@ -176,15 +178,20 @@ function update(deltaTime) {
         previousBottom <= platform.y &&
         currentBottom >= platform.y
       ) {
-        player.y = platform.y - player.height;
-        player.velocityY = 0;
-        player.grounded = true;
-
-        if (platform.rescue && !reachedRescue) {
-          reachedRescue = true;
-          setStatus("At the rescue point — hold on!");
+        if (!landingPlatform || platform.y < landingPlatform.y) {
+          landingPlatform = platform;
         }
-        break;
+      }
+    }
+
+    if (landingPlatform) {
+      player.y = landingPlatform.y - player.height;
+      player.velocityY = 0;
+      player.grounded = true;
+
+      if (landingPlatform.rescue && !reachedRescue) {
+        reachedRescue = true;
+        setStatus("At the rescue point — hold on!");
       }
     }
   }
