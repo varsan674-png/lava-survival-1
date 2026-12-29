@@ -6,6 +6,11 @@ const playButton = document.getElementById("play-button");
 const pauseButton = document.getElementById("pause-button");
 const restartButton = document.getElementById("restart-button");
 const nextLevelButton = document.getElementById("next-level-button");
+const hudLevel = document.getElementById("hud-level");
+const hudScore = document.getElementById("hud-score");
+const hudSurvived = document.getElementById("hud-survived");
+const hudRemaining = document.getElementById("hud-remaining");
+const hudGuidance = document.getElementById("hud-guidance");
 
 if (!(canvas instanceof HTMLCanvasElement)) {
   throw new Error("The game canvas could not be found.");
@@ -37,6 +42,16 @@ if (!(restartButton instanceof HTMLButtonElement)) {
 
 if (!(nextLevelButton instanceof HTMLButtonElement)) {
   throw new Error("The next-level button could not be found.");
+}
+
+if (
+  !(hudLevel instanceof HTMLElement) ||
+  !(hudScore instanceof HTMLElement) ||
+  !(hudSurvived instanceof HTMLElement) ||
+  !(hudRemaining instanceof HTMLElement) ||
+  !(hudGuidance instanceof HTMLElement)
+) {
+  throw new Error("The game HUD could not be found.");
 }
 
 const context = canvas.getContext("2d");
@@ -633,28 +648,20 @@ function drawPlayer() {
   context.restore();
 }
 
-function drawHud() {
-  context.fillStyle = "rgb(15 23 42 / 78%)";
-  context.fillRect(20, 18, 250, 136);
-  context.textAlign = "left";
-  context.fillStyle = "#fdba74";
-  context.font = "700 14px system-ui, sans-serif";
-  context.fillText(
-    `LEVEL ${currentLevelIndex + 1} - ${levels[currentLevelIndex].name.toUpperCase()}`,
-    34,
-    40,
-  );
+function updateHud() {
+  const textUpdates = [
+    [hudLevel, `Level ${currentLevelIndex + 1}: ${levels[currentLevelIndex].name}`],
+    [hudScore, String(Math.floor(elapsedTime + 1e-9))],
+    [hudSurvived, formatTime(elapsedTime)],
+    [hudRemaining, formatTime(remainingTime, true)],
+    [hudGuidance, reachedRescue ? "Stay safe at the rescue point" : "Climb above the lava"],
+  ];
 
-  context.fillStyle = "#f8fafc";
-  context.font = "700 18px system-ui, sans-serif";
-  context.fillText(`Score: ${Math.floor(elapsedTime + 1e-9)}`, 34, 66);
-  context.font = "15px system-ui, sans-serif";
-  context.fillText(`Survived: ${formatTime(elapsedTime)}`, 34, 90);
-  context.fillText(`Rescue in: ${formatTime(remainingTime, true)}`, 34, 113);
-
-  context.fillStyle = reachedRescue ? "#6ee7b7" : "#fdba74";
-  context.font = "14px system-ui, sans-serif";
-  context.fillText(reachedRescue ? "Stay safe at the rescue point" : "Climb above the lava", 34, 138);
+  for (const [element, text] of textUpdates) {
+    if (element.textContent !== text) {
+      element.textContent = text;
+    }
+  }
 }
 
 function formatTime(seconds, roundUp = false) {
@@ -704,7 +711,7 @@ function render(time) {
   drawLava(time);
   drawObstacles(time);
   drawPlayer();
-  drawHud();
+  updateHud();
   drawOverlay();
 }
 
