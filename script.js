@@ -39,6 +39,7 @@ const levels = [
       { x: 480, y: 252, width: 250, rescue: false },
       { x: 270, y: 194, width: 320, rescue: true },
     ],
+    obstacles: [],
   },
   {
     name: "Precision climb",
@@ -52,10 +53,15 @@ const levels = [
       { x: 485, y: 220, width: 140, rescue: false },
       { x: 710, y: 154, width: 200, rescue: true },
     ],
+    obstacles: [
+      { startX: 540, minX: 540, maxX: 575, y: 320, width: 28, height: 32, speed: 75, direction: 1 },
+      { startX: 570, minX: 565, maxX: 590, y: 188, width: 28, height: 32, speed: 80, direction: -1 },
+    ],
   },
 ];
 let currentLevelIndex = 0;
 let platforms = levels[currentLevelIndex].platforms;
+let obstacles = [];
 let roundDuration = levels[currentLevelIndex].roundDuration;
 let lavaRiseSpeed = levels[currentLevelIndex].lavaRiseSpeed;
 const stars = Array.from({ length: 45 }, (_, index) => ({
@@ -96,6 +102,10 @@ function startLevel(levelIndex) {
   currentLevelIndex = levelIndex;
   const level = levels[currentLevelIndex];
   platforms = level.platforms;
+  obstacles = level.obstacles.map((obstacle) => ({
+    ...obstacle,
+    x: obstacle.startX,
+  }));
   roundDuration = level.roundDuration;
   lavaRiseSpeed = level.lavaRiseSpeed;
 
@@ -194,6 +204,29 @@ function playerTouchesLava(time) {
   return false;
 }
 
+function updateObstacles(deltaTime) {
+  for (const obstacle of obstacles) {
+    obstacle.x += obstacle.speed * obstacle.direction * deltaTime;
+
+    if (obstacle.x < obstacle.minX) {
+      obstacle.x = obstacle.minX;
+      obstacle.direction = 1;
+    } else if (obstacle.x > obstacle.maxX) {
+      obstacle.x = obstacle.maxX;
+      obstacle.direction = -1;
+    }
+  }
+}
+
+function playerTouchesObstacle() {
+  return obstacles.some((obstacle) =>
+    player.x < obstacle.x + obstacle.width &&
+    player.x + player.width > obstacle.x &&
+    player.y < obstacle.y + obstacle.height &&
+    player.y + player.height > obstacle.y
+  );
+}
+
 function update(deltaTime, time) {
   if (state !== "playing") {
     return;
@@ -202,6 +235,7 @@ function update(deltaTime, time) {
   remainingTime = Math.max(0, remainingTime - deltaTime);
   elapsedTime = Math.min(roundDuration, elapsedTime + deltaTime);
   lavaY = Math.max(0, lavaY - lavaRiseSpeed * deltaTime);
+  updateObstacles(deltaTime);
 
   const movingLeft = keys.has("KeyA") || keys.has("ArrowLeft");
   const movingRight = keys.has("KeyD") || keys.has("ArrowRight");
@@ -261,7 +295,10 @@ function update(deltaTime, time) {
     }
   }
 
-  if (playerTouchesLava(time) || player.y > height) {
+  if (playerTouchesObstacle()) {
+    state = "lost";
+    setStatus("Hit a moving blocker — press R to retry");
+  } else if (playerTouchesLava(time) || player.y > height) {
     state = "lost";
     setStatus("Caught by the lava — press R to retry");
   } else if (remainingTime === 0) {
@@ -321,6 +358,23 @@ function drawPlatforms() {
       context.textAlign = "center";
       context.fillText("RESCUE", platform.x + platform.width / 2, platform.y - 12);
     }
+  }
+}
+
+function drawObstacles(time) {
+  for (const obstacle of obstacles) {
+    context.fillStyle = "#7f1d1d";
+    context.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+    context.strokeStyle = "#fca5a5";
+    context.lineWidth = 2;
+    context.strokeRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+
+    context.fillStyle = "#facc15";
+    context.fillRect(obstacle.x + 5, obstacle.y + 6, 6, 4);
+    context.fillRect(obstacle.x + obstacle.width - 11, obstacle.y + 6, 6, 4);
+    context.fillStyle = "#fecaca";
+    const lightY = obstacle.y + 19 + Math.sin(time * 8) * 2;
+    context.fillRect(obstacle.x + 7, lightY, obstacle.width - 14, 5);
   }
 }
 
@@ -485,6 +539,7 @@ function render(time) {
   drawBackground(time);
   drawPlatforms();
   drawLava(time);
+  drawObstacles(time);
   drawPlayer();
   drawHud();
   drawOverlay();

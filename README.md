@@ -22,6 +22,7 @@ Climb to the rescue platform and stay alive until the 60-second rescue timer run
 - The lava rises slowly throughout the 60-second round, making lower platforms unsafe over time.
 - Touching lava or falling off the level ends the run.
 - Platforms above the lava are safe places to stand; keep moving upward as the lava rises.
+- Moving blockers appear in Level 2; touching one ends the run.
 - Sprinting helps cover distance, but is not required to complete the course.
 - Reach the marked rescue platform and stay alive until the timer ends to win. If the lava catches you or time runs out before you reach it, you lose.
 - After a run, show the result and the player's survival time, then let them start again.
