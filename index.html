@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>Lava Survival</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="game-header">
+        <div>
+          <p class="eyebrow">Survive the rising heat</p>
+          <h1>Lava Survival</h1>
+        </div>
+        <p id="game-status" class="game-status" aria-live="polite">Ready</p>
+      </header>
+
+      <section class="game-panel" aria-label="Game">
+        <canvas
+          id="game-canvas"
+          width="960"
+          height="540"
+          role="img"
+          aria-label="Lava Survival game area. The game is ready to begin."
+        ></canvas>
+      </section>
+
+      <section class="instructions" aria-label="How to play">
+        <h2>Controls</h2>
+        <ul>
+          <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys: move</li>
+          <li><kbd>Space</kbd>: jump</li>
+          <li><kbd>Shift</kbd>: sprint</li>
+          <li><kbd>Esc</kbd>: pause</li>
+        </ul>
+        <p>Climb to higher ground and survive until rescue.</p>
+      </section>
+    </main>
+  </body>
+</html>
