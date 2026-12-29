@@ -117,7 +117,11 @@ function handleKeyDown(event) {
   }
 
   keys.add(key);
-  if (!event.repeat && ["KeyW", "ArrowUp", "Space"].includes(key)) {
+  if (
+    !event.repeat &&
+    player.grounded &&
+    ["KeyW", "ArrowUp", "Space"].includes(key)
+  ) {
     player.jumpQueued = true;
   }
 }
